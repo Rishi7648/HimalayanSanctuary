@@ -1,13 +1,9 @@
-import { prisma } from "@/lib/prisma";
+import { getSitemapData } from "@/lib/queries";
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://himalayasanctuary.com";
 
 export default async function sitemap() {
-  const [trips, destinations, blogs] = await Promise.all([
-    prisma.trip.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
-    prisma.destination.findMany({ select: { slug: true, updatedAt: true } }),
-    prisma.blog.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
-  ]);
+  const { trips, destinations, blogs } = await getSitemapData();
 
   return [
     { url: BASE, lastModified: new Date(), changeFrequency: "weekly", priority: 1 },

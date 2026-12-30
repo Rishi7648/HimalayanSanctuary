@@ -27,6 +27,7 @@ export const metadata = {
     "Browse all Himalayan Sanctuary trips: trekking, climbing and cultural journeys in Nepal, Tibet and Bhutan, with filters for destination, activity, duration, difficulty and price.",
   alternates: { canonical: "/trips" },
 };
+export const dynamic = "force-dynamic";
 
 function parseDuration(duration: string | undefined): { minDuration?: number; maxDuration?: number } {
   if (!duration) return {};

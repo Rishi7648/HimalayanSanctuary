@@ -15,7 +15,6 @@ import {
   ChevronDown,
   MessageCircle,
 } from "lucide-react";
-import { prisma } from "@/lib/prisma";
 import type { TripFull } from "@/types";
 import { getTrip, getRelatedTrips, getTripOptions, getTripCardData, DIFFICULTY_LABELS, formatAltitude, formatPrice } from "@/lib/queries";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -41,10 +40,7 @@ const InquiryForm = InquiryFormBase as unknown as ComponentType<{
   compact?: boolean;
 }>;
 
-export async function generateStaticParams() {
-  const trips = await prisma.trip.findMany({ where: { status: "PUBLISHED" }, select: { slug: true } });
-  return trips.map((t) => ({ slug: t.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
-import { listBlogs } from "@/lib/queries";
+import { getBlogCategories, listBlogs } from "@/lib/queries";
 import BlogCard from "@/components/cards/BlogCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { EmptyState } from "@/components/ui/States";
@@ -11,6 +10,7 @@ export const metadata = {
   description: "Route guides, seasonal advice and stories from our guides across Nepal, Tibet and Bhutan.",
   alternates: { canonical: "/blog" },
 };
+export const dynamic = "force-dynamic";
 
 /** searchParams values are string[] at the type level; this page only ever handles strings. */
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -22,7 +22,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
   const category = (params.category as string | undefined) || "";
   const q = (params.q as string | undefined) || "";
   const { posts, total, totalPages } = await listBlogs({ page, category, q });
-  const categories = await prisma.category.findMany({ where: { type: "BLOG" }, orderBy: { name: "asc" } });
+  const categories = await getBlogCategories();
 
   const buildHref = (p: number) => {
     // Cast: searchParams values may be string[] but were always stringified by URLSearchParams.

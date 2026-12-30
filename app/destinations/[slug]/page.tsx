@@ -9,10 +9,7 @@ import type { TripCardTrip } from "@/components/cards/TripCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Reveal from "@/components/ui/Reveal";
 
-export async function generateStaticParams() {
-  const destinations = await prisma.destination.findMany({ select: { slug: true } });
-  return destinations.map((d) => ({ slug: d.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

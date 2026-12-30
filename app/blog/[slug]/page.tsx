@@ -3,15 +3,11 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import sanitizeHtml from "sanitize-html";
 import type { BlogWithCategory } from "@/types";
-import { prisma } from "@/lib/prisma";
 import { getBlog, getRelatedPosts } from "@/lib/queries";
 import BlogCard from "@/components/cards/BlogCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 
-export async function generateStaticParams() {
-  const posts = await prisma.blog.findMany({ where: { status: "PUBLISHED" }, select: { slug: true } });
-  return posts.map((p) => ({ slug: p.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

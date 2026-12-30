@@ -186,6 +186,21 @@ export async function getDestinations() {
   );
 }
 
+export async function getSitemapData() {
+  return withDatabaseFallback(
+    async () => {
+      const [trips, destinations, blogs] = await Promise.all([
+        prisma.trip.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
+        prisma.destination.findMany({ select: { slug: true, updatedAt: true } }),
+        prisma.blog.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
+      ]);
+      return { trips, destinations, blogs };
+    },
+    { trips: [], destinations: [], blogs: [] },
+    "sitemap data"
+  );
+}
+
 export async function getDestination(slug: string) {
   return withDatabaseFallback(
     () =>
@@ -372,16 +387,34 @@ export async function getFaqs(category?: string | null) {
 }
 
 export async function getTripOptions() {
-  const [destinations, activities] = await Promise.all([
-    prisma.destination.findMany({ select: { slug: true, name: true }, orderBy: { name: "asc" } }),
-    prisma.category.findMany({ where: { type: "ACTIVITY" }, select: { slug: true, name: true }, orderBy: { sortOrder: "asc" } }),
-  ]);
-  const trips = await prisma.trip.findMany({
-    where: { status: "PUBLISHED" },
-    select: { slug: true, title: true, priceUsd: true },
-    orderBy: { title: "asc" },
-  });
-  return { destinations, activities, trips };
+  return withDatabaseFallback(
+    async () => {
+      const [destinations, activities, trips] = await Promise.all([
+        prisma.destination.findMany({ select: { slug: true, name: true }, orderBy: { name: "asc" } }),
+        prisma.category.findMany({
+          where: { type: "ACTIVITY" },
+          select: { slug: true, name: true },
+          orderBy: { sortOrder: "asc" },
+        }),
+        prisma.trip.findMany({
+          where: { status: "PUBLISHED" },
+          select: { slug: true, title: true, priceUsd: true },
+          orderBy: { title: "asc" },
+        }),
+      ]);
+      return { destinations, activities, trips };
+    },
+    { destinations: [], activities: [], trips: [] },
+    "trip options"
+  );
+}
+
+export async function getBlogCategories() {
+  return withDatabaseFallback(
+    () => prisma.category.findMany({ where: { type: "BLOG" }, orderBy: { name: "asc" } }),
+    [],
+    "blog categories"
+  );
 }
 
 export const DIFFICULTY_LABELS = {

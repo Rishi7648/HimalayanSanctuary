@@ -18,6 +18,7 @@ export const metadata = {
     "Contact Himalayan Sanctuary Adventure to plan a trekking, climbing or cultural journey in Nepal, Tibet or Bhutan.",
   alternates: { canonical: "/contact" },
 };
+export const dynamic = "force-dynamic";
 
 export default async function ContactPage() {
   const [settings, options] = await Promise.all([getSettings(), getTripOptions()]);
